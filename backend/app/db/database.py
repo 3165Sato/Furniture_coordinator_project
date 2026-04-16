@@ -1,11 +1,42 @@
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from collections.abc import AsyncGenerator
+
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 
 from app.core.config import settings
 
 
-# DATABASE_URL を優先し、未設定時のみローカル開発向け既定値を使う
-DATABASE_URL = settings.database_url or "postgresql://postgres:postgres@localhost:5432/app"
+def _normalize_database_url(database_url: str) -> str:
+    """非同期エンジンで使えるように接続 URL を補正する。"""
+    if database_url.startswith("postgresql+asyncpg://"):
+        return database_url
+    if database_url.startswith("postgresql://"):
+        return database_url.replace("postgresql://", "postgresql+asyncpg://", 1)
+    return database_url
 
-engine = create_engine(DATABASE_URL, pool_pre_ping=True)
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+if settings.database_url is None:
+    raise RuntimeError("DATABASE_URL が設定されていません。")
+
+
+# Supabase の DATABASE_URL を使って非同期エンジンを構成する
+ASYNC_DATABASE_URL = _normalize_database_url(settings.database_url)
+
+engine: AsyncEngine = create_async_engine(
+    ASYNC_DATABASE_URL,
+    pool_pre_ping=True,
+)
+
+# FastAPI 依存関係やサービス層から使うセッションファクトリ
+AsyncSessionLocal = async_sessionmaker(
+    bind=engine,
+    class_=AsyncSession,
+    expire_on_commit=False,
+    autoflush=False,
+    autocommit=False,
+)
+
+
+async def get_db() -> AsyncGenerator[AsyncSession, None]:
+    """FastAPI の Depends で利用する非同期セッション供給関数。"""
+    async with AsyncSessionLocal() as session:
+        yield session
