@@ -1,15 +1,19 @@
 from app.services.embedding import EmbeddingService
-from app.services.llm_client import LLMClient
+from app.services.llm_client import generate_coordinate
 
 
 class CoordinateService:
     def __init__(self) -> None:
-        self.llm_client = LLMClient()
         self.embedding_service = EmbeddingService()
 
     async def generate(self, prompt: str) -> dict[str, object]:
-        _embedding = await self.embedding_service.embed_text(prompt)
-        summary = await self.llm_client.generate_summary(prompt)
+        await self.embedding_service.embed_text(prompt)
+
+        system_prompt = (
+            "あなたは家具コーディネーターです。"
+            "入力条件を読み取り、空間全体の方向性と家具選定の観点を日本語で簡潔にまとめてください。"
+        )
+        summary = await generate_coordinate(system_prompt, prompt)
         products = await self.list_products()
 
         return {
@@ -25,7 +29,7 @@ class CoordinateService:
                 "category": "table",
                 "price": 49800,
                 "score": 93,
-                "reason": "木目が柔らかく、ナチュラル系の空間で主役になりやすい定番テーブルです。",
+                "reason": "木目がやわらかく、ナチュラル系の空間で主役になりやすい定番テーブルです。",
                 "url": "https://example.com/table",
             },
             {

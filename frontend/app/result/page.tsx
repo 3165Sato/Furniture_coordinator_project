@@ -9,7 +9,7 @@ type ResultPageProps = {
 
 export default async function ResultPage({ searchParams }: ResultPageProps) {
   const prompt = searchParams?.q?.trim() || "一人暮らし向けのナチュラルな部屋";
-  const result = await requestCoordinate(prompt);
+  const result = await requestCoordinate({ prompt });
 
   return (
     <main className="min-h-screen px-6 py-10 md:px-10">

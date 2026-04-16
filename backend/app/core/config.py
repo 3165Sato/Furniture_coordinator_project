@@ -1,9 +1,12 @@
 from functools import lru_cache
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    """環境変数を一元管理する設定クラス。"""
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
@@ -11,21 +14,22 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    # 実行環境の基本設定
     environment: str = "development"
     api_prefix: str = "/api/v1"
 
-    supabase_url: str | None = None
-    supabase_db_url: str | None = None
-    supabase_service_role_key: str | None = None
-
+    # 利用する LLM の切り替え設定
+    llm_provider: Literal["local", "claude"] = "local"
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "gemma3:27b"
-
-    claude_api_key: str | None = None
+    anthropic_api_key: str | None = None
     claude_model: str = "claude-haiku-4-5-20251001"
-
     openai_api_key: str | None = None
-    openai_embedding_model: str = "text-embedding-3-small"
+
+    # Supabase / DB 接続設定
+    supabase_url: str | None = None
+    supabase_key: str | None = None
+    database_url: str | None = None
 
 
 @lru_cache
