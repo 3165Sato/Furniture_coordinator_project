@@ -1,5 +1,6 @@
 {
   "dependencies": {
-    "sqlalchemy": "^10.1.1"
+    "sqlalchemy": "^10.1.1",
+    "supabase": "^2.91.2"
   }
 }

@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     supabase_key: str | None = None
     database_url: str | None = None
 
+    # 外部 API 設定
+    rakuten_app_id: str
+
 
 @lru_cache
 def get_settings() -> Settings:
